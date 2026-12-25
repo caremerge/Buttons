@@ -544,6 +544,46 @@ var _newLine = function ( config )
 };
 
 /**
+ * Prefix a single quote to a cell value that spreadsheet applications would
+ * otherwise evaluate as a formula, including after leading whitespace or a
+ * double quote that opens a quoted field. Plain numbers, such as `-5`, are
+ * unchanged.
+ *
+ * @param  {string} str Cell value
+ * @return {string}     Value that is safe to open in a spreadsheet
+ */
+var _escapeFormula = function ( str )
+{
+	return /^([\s"]*[=+\-@]|[\t\r])/.test( str ) &&
+		! /^[+\-]?(\d[\d,]*(\.\d*)?|\.\d+)([eE][+\-]?\d+)?$/.test( str ) ?
+			"'" + str :
+			str;
+};
+
+/**
+ * Escape formulas in a cell value written without a field boundary. In that
+ * case a field separator or newline in the value starts a new spreadsheet
+ * cell, so each of those parts is escaped.
+ *
+ * @param  {string} str       Cell value
+ * @param  {string} separator Field separator
+ * @return {string}           Value that is safe to open in a spreadsheet
+ */
+var _escapeFormulaCells = function ( str, separator )
+{
+	var cellStart = separator ?
+		separator.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) + '|' :
+		'';
+	var parts = str.split( new RegExp( '(' + cellStart + '\\r\\n|\\n|\\r)' ) );
+
+	for ( var i=0, ien=parts.length ; i<ien ; i+=2 ) {
+		parts[i] = _escapeFormula( parts[i] );
+	}
+
+	return parts.join( '' );
+};
+
+/**
  * Combine the data from the `buttons.exportData` method into a string that
  * will be used in the export file.
  *
@@ -572,8 +612,8 @@ var _exportData = function ( dt, config )
 			}
 
 			s += boundary ?
-				boundary + ('' + a[i]).replace( reBoundary, escapeChar+boundary ) + boundary :
-				a[i];
+				boundary + _escapeFormula( '' + a[i] ).replace( reBoundary, escapeChar+boundary ) + boundary :
+				_escapeFormulaCells( '' + a[i], separator );
 		}
 
 		return s;
