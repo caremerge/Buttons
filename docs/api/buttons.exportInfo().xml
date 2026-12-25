@@ -5,7 +5,7 @@
 	<since>1.4.0</since>
 
 	<type type="function">
-		<signature>buttons.exportInfo( [ options ] )</signature>
+		<signature>buttons.exportInfo( [ options [, encode ] ] )</signature>
 		<parameter type="object" name="options" default="undefined">
 			<![CDATA[
 			This option is typically a button configuration object - i.e. the object that is used to define the button's behaviour allowing the various button types to use a common set of options that provide the same abilities for consistency.
@@ -35,6 +35,9 @@
 			  * `-type string` - Static string that should be used
 			  * `-type function` - Resolve the function and use the returned value
 			  ]]>
+		</parameter>
+		<parameter type="boolean" name="encode" default="false">
+			HTML-encode the `title` and any `messageTop` / `messageBottom` text taken from the table's `-tag caption`, so they can be safely inserted into an HTML document. Other message values are returned unchanged and may contain HTML.
 		</parameter>
 		<description>
 			

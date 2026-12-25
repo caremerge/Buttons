@@ -1928,16 +1928,16 @@ DataTable.Api.register( 'buttons.exportData()', function ( options ) {
 
 // Get information about the export that is common to many of the export data
 // types (DRY)
-DataTable.Api.register( 'buttons.exportInfo()', function ( conf ) {
+DataTable.Api.register( 'buttons.exportInfo()', function ( conf, encode ) {
 	if ( ! conf ) {
 		conf = {};
 	}
 
 	return {
 		filename: _filename( conf ),
-		title: _title( conf ),
-		messageTop: _message(this, conf.message || conf.messageTop, 'top'),
-		messageBottom: _message(this, conf.messageBottom, 'bottom')
+		title: _title( conf, encode ),
+		messageTop: _message(this, conf.message || conf.messageTop, 'top', encode),
+		messageBottom: _message(this, conf.messageBottom, 'bottom', encode)
 	};
 } );
 
@@ -1997,21 +1997,54 @@ var _stringOrFunction = function ( option )
 };
 
 /**
+ * Escape a string so it can be inserted into an HTML document as text.
+ *
+ * @param {string} str String to escape
+ * @return {string} HTML-encoded string
+ */
+var _encodeHtml = function ( str )
+{
+	return String( str )
+		.replace( /&/g, '&amp;' )
+		.replace( /</g, '&lt;' )
+		.replace( />/g, '&gt;' )
+		.replace( /"/g, '&quot;' )
+		.replace( /'/g, '&#39;' );
+};
+
+/**
  * Get the title for an exported file.
  *
  * @param {object} config	Button configuration
+ * @param {boolean} encode	HTML-encode the resolved title
  */
-var _title = function ( config )
+var _title = function ( config, encode )
 {
 	var title = _stringOrFunction( config.title );
 
-	return title === null ?
-		null : title.indexOf( '*' ) !== -1 ?
-			title.replace( '*', $('head > title').text() || 'Exported data' ) :
-			title;
+	if ( title === null ) {
+		return null;
+	}
+
+	if ( title.indexOf( '*' ) !== -1 ) {
+		title = title.replace( '*', $('head > title').text() || 'Exported data' );
+	}
+
+	return encode ?
+		_encodeHtml( title ) :
+		title;
 };
 
-var _message = function ( dt, option, position )
+/**
+ * Get a message for an exported file.
+ *
+ * @param {DataTable.Api} dt	DataTables API instance
+ * @param {*} option	Message option
+ * @param {string} position	`top` or `bottom`
+ * @param {boolean} encode	HTML-encode text taken from the table's caption.
+ *   Other messages may contain HTML and are returned as given.
+ */
+var _message = function ( dt, option, position, encode )
 {
 	var message = _stringOrFunction( option );
 	if ( message === null ) {
@@ -2025,9 +2058,13 @@ var _message = function ( dt, option, position )
 			return null;
 		}
 
-		return caption.length ?
-			caption.text() :
-			'';
+		if ( ! caption.length ) {
+			return '';
+		}
+
+		return encode ?
+			_encodeHtml( caption.text() ) :
+			caption.text();
 	}
 
 	return message;

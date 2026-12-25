@@ -90,7 +90,9 @@ DataTable.ext.buttons.print = {
 		var data = dt.buttons.exportData(
 			$.extend( {decodeEntities: false}, config.exportOptions ) // XSS protection
 		);
-		var exportInfo = dt.buttons.exportInfo( config );
+		// The title and any caption text are inserted into the print document
+		// as HTML below, so they need to be encoded
+		var exportInfo = dt.buttons.exportInfo( config, true );
 		var columnClasses = dt
 			.columns( config.exportOptions.columns )
 			.flatten()
