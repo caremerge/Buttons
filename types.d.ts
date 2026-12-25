@@ -64,9 +64,11 @@ declare namespace DataTables {
         /**
          * Get meta information that is common to many different button types.
          * 
+         * @param options Button configuration options
+         * @param encode HTML-encode the title and any message taken from the table's caption
          * @returns An object with properties which contain the filename, messageTop, messageBottom and title.
          */
-        exportInfo(options?: ButtonsApiExportInfoParameter): ButtonsApiExportInfoReturn;
+        exportInfo(options?: ButtonsApiExportInfoParameter, encode?: boolean): ButtonsApiExportInfoReturn;
 
         /**
          * Obtain data from a DataTable that is suitable for exporting by saving into a file or copying to clipboard.
